@@ -1,30 +1,182 @@
 # qgis-mcp
 
-无头 QGIS 制图 MCP server，给 DSH 用。QGIS 3.44.12 LTR 自带 Python 3.12 + PyQGIS，全程不开 GUI。
+无头 QGIS 制图 MCP server，专为 DeepSeek Harness（DSH）等 AI agent 设计。全程不开 GUI，在 Windows 上通过 stdio 接收 JSON-RPC 指令并返回 PNG/PDF。
 
-## 文件
+**特色**：语义符号层（政府星/医院十字/学校三角/双线铁路/斜晕线危险区）、地图 QA 质检、像素级基线回归测试、GB/T 20257 地形图合规支持。
 
-- `server.py` — FastMCP server，3 个工具（info / render / batch_render），stdio 传输
-- `qgis_env.bat` — 启动器：复刻 OSGeo4W 环境变量 → offscreen → 拉起 server.py
-- `smoke.py` / `test_mcp_client.py` — 两级测试（渲染核心 / MCP 协议）
-- `out\` — 输出根目录（路径白名单，越界写盘会被拒）
+---
 
-## 已验证（2026-11-21）
+## 工具列表（4 个）
 
-用 `D:\资料\SINUS-旧账号备份\GIS_Data` 真实数据：
-- hengzhou.shp（横州市边界，EPSG:4490）+ river + disaster_points 叠加渲染 → PNG 正确
-- 中文标题用 PIL 光栅化（offscreen 下 QPainter 画字会 0xC0000005 崩）
-- MCP stdio 全握手：list_tools → call info → call render → PNG 落盘 ✅
+| 工具 | 功能 | 典型用法 |
+|------|------|---------|
+| `qgis_info` | 查询已加载图层的元信息（数量、CRS、要素数、字段） | 了解数据盘 |
+| `qgis_render` | 对单个 geojson/shp/tif 渲染快照 PNG | 单图层快检 |
+| `qgis_compose` | **核心工具**：多层合成 A4 横版标准地图，含中文图例、比例尺、指北针、UTM 投影 | 生产出图 |
+| `qgis_batch_render` | 批量渲染多个路径为独立 PNG | 批量导出 |
 
-## 接进 DSH
+### qgis_compose 参数说明
 
-已写入 cordis.patch.yml（mcp-cad 之后），条目 id: `mcp-qgis`。**重启 DSH 生效**。
-回滚 = 删那段 + 重启。
+- `data_paths` — geojson/shp/tif 路径列表，顺序决定叠放顺序（先传在下）
+- `out_path` — 输出路径，必须以 `.png` 或 `.pdf` 结尾
+- `title` — 图标题（左上角副标）
+- `preset` — 风格预设：`general` / `hydro` / `transport` / `landuse` / `admin` / `disaster` / `dark`；默认 `general` 时按文件名语义自动升级（含 river→hydro、含 road→transport）
+- `label_fields` — 与 data_paths 对应的每层标注字段名（空串=该层不标）
+- `basemap` — 卫星底图开关：`esri` 或 `osm`（WGS-84 无偏移，可叠加矢量）；不提供时不用底图
+- `focus` — 按层名/路径子串聚焦显示范围（该层范围 +15% 边距），优先级 bbox > focus > 全图
+- `legend_exclude` — 从图例剔除的层名字段子串列表
 
-## 坑（改之前必读）
+### 语义符号层（自动触发，无需额外配置）
 
-1. `qgis_env.bat` 必须**纯 ASCII**——cmd 按 GBK 解析，UTF-8 中文注释会把脚本撕碎（`'thon' 不是内部或外部命令`）
-2. bat 里 `set PYTHONPATH=...` 不带 `%PYTHONPATH%` 追加——继承的 hermes venv（cp311 pydantic_core）会让 QGIS py312 当场崩
-3. 不要 call `python-qgis-ltr.bat`（最后一行是 `python %*`，REPL 死锁）；只 call `o4w_env.bat`，其余手工复刻
-4. offscreen 平台 QPainter/QFontDatabase 会崩，文字一律 PIL（QGIS 自带 Pillow 12.x）
-5. QGIS 升级换路径后要改 `qgis_env.bat` 第 5 行的根路径
+当图层名或路径含以下关键词时，自动使用对应国标符号：
+
+| 几何 | 触发词 | 符号 | 颜色 |
+|------|--------|------|------|
+| 点 | 政府/驻地/capital/government/seat | ★ 五角星 | RGB(215,48,31) 红 |
+| 点 | 医院/医疗/卫生/hospital/clinic/health | ⊕ 实心十字 | RGB(200,30,30) 红 |
+| 点 | 学校/教育/school/university/college | ▲ 三角 | RGB(30,90,170) 蓝 |
+| 线 | 铁路/railway/rail | ╋ 双线平行 | 黑 RGB(20,20,20) |
+| 面 | 危险/灾害/风险/hazard/disaster/risk/danger | ▨ 红色斜晕线 | RGB(200,40,30) 45° 斜纹 |
+
+注：十字用 `cross_fill`（QGIS `cross` 是描边型在白色底图上隐身，此为踩坑记录）。
+
+---
+
+## 快速开始
+
+### 环境要求
+
+- **Windows 10+**
+- **QGIS 3.44.12 LTR**：`C:\Program Files\QGIS 3.44.12\apps\qgis-ltr`（安装后自带 Python 3.12 + PyQGIS）
+- **hermes venv Python 3.11**：`C:\Users\<user>\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe`
+  - 必须装 `numpy-stl`、`matplotlib`：`pip install numpy-stl matplotlib`
+  - **严禁**混用系统 C:\Python314（numpy cp311 pyd 会崩）
+
+### 本地运行（stdio MCP server）
+
+```bash
+cd D:\dsh-space\qgis-mcp
+cmd /c qgis_env.bat
+# 然后发送 MCP JSON-RPC messages via stdin/stdout
+```
+
+`qgis_env.bat` 的作用：复刻 OSGeo4W 环境变量 → 设 `QT_QPA_PLATFORM=windows` → 拉起 python server.py。
+
+### 在 DeepSeek Harness（DSH）中接入
+
+编辑 `~/.dsh-beta/profiles/<profile>/cordis.patch.yml`，添加：
+
+```yaml
+- insert:
+    - id: mcp-qgis
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: qgis
+        transport: stdio
+        command: 'D:\\dsh-space\\qgis-mcp\\qgis_env.bat'
+        args: []
+        toolCallTimeoutMs: 120000
+```
+
+重启 DSH 生效。**回滚** = 删那段 + 重启。
+
+---
+
+## 测试与验证
+
+### Pipeline 自检（建议每次改 server.py 后跑）
+
+```bash
+cd D:\dsh-space\qgis-mcp
+"D:/Users/<user>/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe" verify_pipeline.py
+```
+
+三段式：
+1. **数据完整性**：检查 7 个必备文件（boundary/towns/vills/water/rivers/terrain/dem）是否存在且非空
+2. **冒烟渲染**：固定场景（边界+水域+镇点）渲染 < 300s，PNG > 10KB
+3. **黄金基线像素回归**：与 `data/golden_compose.png` 逐像素对比，mean_diff < 0.1、变动像素 < 0.1%（阈值近零，宽松阈值会被总像素稀释放行伪 PASS）
+
+首次运行会自动生成 `data/golden_compose.png` 作为基线。QGIS 升级/字体改动后若报漂移，删除基线重跑重建。
+
+### MCP 协议冒烟
+
+```bash
+python test_mcp_client.py  # 需先在 env 里设 QT_QPA_PLATFORM=windows
+```
+
+测试 stdio 握手 → list_tools → call info → call render → PNG 落盘全流程。
+
+---
+
+## 设计约束与已知限制
+
+### 硬限制（不要试图绕过）
+
+1. **QGIS 内部 Qt 网络栈在无头环境全挂**：`QgsRasterLayer(XYZ)` 请求全部 error。瓦片下载走 urllib + PIL 拼图 + gdal.Warp 到 MEM。
+2. **布局内 map 项加栅格会静默跳过**：必须先合成再入 layout。`compose` 内部已做 MapSettings 预合成 → numpy alpha 叠加 → 单一压平 tif。
+3. **压平合成图的 alpha 波段必须写 255**：否则整图变 ~40% 半透明泛白幽灵化。
+4. **gdal ERROR 6: PNG driver does not support update access**：禁止对已有 PNG 调 gdal.Translate/Warp。全走 numpy + MEM。
+5. **patch 锚点炸弹**：往装饰函数前插 helper 会把装饰器顶到 helper 头上——`@mcp.tool()` 装饰的函数消失变成普通 helper。插完必查 e2e 工具列表。
+
+### 质量保障
+
+- 所有符号/类别塞进模块级 `_KEEPALIVE` 列表防 GC 导致 SIP double-free（0xC0000374）
+- `_style_layer` 按文件名语义规则路由：水系层含 water/river→蓝；道路含 road→分级配色；边界含 boundary→空心虚线
+- 标注自动沿弯曲（河流）或环绕点放置（居民地），缓冲色随预设适配深/浅底图
+- 图例组标题走 `_LEGEND_NAMES` 映射表
+
+---
+
+## 故障排查速查
+
+| 症状 | 原因 | 解法 |
+|------|------|------|
+| 文字全是豆腐块 | `QT_QPA_PLATFORM=offscreen` | 强制设 `windows`（本机有交互桌面） |
+| 工具列表缺 compose | patch 把 `@mcp.tool()` 装饰器顶到了 helper 函数上 | 检查函数定义次数，确保 1 次 |
+| renderer 偶尔崩 (0xC0000374) | QgsRendererCategory 持 C++ 所有权被 GC | 检查 `_KEEPALIVE` 是否追加 |
+| 图层不在图例也不渲染 | `project.addMapLayer(layer, False)` 不进 layer tree | 第二个参数改为 `True` |
+| 水面占半个市界 | Overpass relation members 未 merge 成 multipolygon | 用 `osm2geojson.xml2shapes()` 解析 |
+| PDF 里等高线不可选/不可搜 | `TextRenderFormat.AlwaysOutlines` 默认启用 | 显式设 `Qgis.TextRenderFormat.AlwaysText` |
+| 渲染结果与预期不符 | `__pycache__/server.cpython-311.pyc` 未失效 | 改完 `rm __pycache__/server*.pyc` 再跑 |
+| GitHub push wsarecv 超时 | HTTPS_PROXY 没设置 | `export HTTPS_PROXY=http://127.0.0.1:7897` |
+
+---
+
+## 项目结构
+
+```
+qgis-mcp/
+├── server.py              # FastMCP server 主逻辑 (~1300 行)
+├── map_qa.py              # 地图自动质检工具（七项 PASS/FAIL）
+├── qgis_env.bat           # QGIS 环境启动器（纯 ASCII！UTF-8 注释会撕碎 cmd）
+├── verify_pipeline.py     # 三段式 pipeline 自检
+├── test_mcp_client.py     # MCP 协议冒烟测试
+├── README.md
+├── LICENSE                # MIT
+├── .gitignore
+├── data/                  # 测试数据（.gitignore 忽略；首次运行时可从 GitHub release 拉取）
+│   ├── hengzhou_boundary.geojson   # 横州市界（EPSG:4490）
+│   ├── osm_water_final.geojson     # OSM 真实水域（经 osm2geojson 处理）
+│   ├── osm_rivers.geojson          # OSM 河流线
+│   ├── towns.geojson               # 18 个乡镇点
+│   ├── vills.geojson               # 村级点（备用）
+│   ├── terrain_bg.png              # terrarium DEM 晕渲底图（z12）
+│   └── golden_compose.png          # 基线合成图（pipeline 自检用）
+└── out/                   # 输出目录（.gitignore 忽略）
+    └── golden_compose.png   # 最近一次 compose 产物
+```
+
+---
+
+## 相关资源
+
+- GB/T 20257.3-2017 国家基本比例尺地图图式第 3 部分：1:25万 1:50万 1:100 万地形图修饰规范
+- QGIS 官方文档：https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/
+- OSGeo4W 网络安装包：https://trac.osgeo.org/osgeo4w/
+- Terrarium DEM 瓦片：`s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`
+
+---
+
+## 许可
+
+MIT — 详见 [LICENSE](LICENSE)。
