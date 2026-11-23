@@ -1,0 +1,14 @@
+# 数据与产物（大文件/可再生成）
+data/
+out/
+__pycache__/
+*.pyc
+*.pyo
+
+# 临时冒烟产物
+_smoke*.png
+probe_*.png
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
