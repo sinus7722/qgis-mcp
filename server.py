@@ -219,6 +219,7 @@ def _style_layer(lyr, style_path: str | None, preset_name: str = "general"):
         eidx = lyr.fields().lookupField("ELEV") if hasattr(lyr, "fields") else -1
         _nm_line = _lname + (lyr.source() or "").lower()
         if any(k in _nm_line for k in ("铁路", "railway", "rail")) and not any(k in _nm_line for k in ("station", "站")):
+            # 双线平行近似国标铁路（QGIS CustomDashLine 在 dpi150 下不可靠）
             # 国标铁路符号：双线平行黑线(宽度0.5，间隔0.8mm)——比花线在低dpi下更可靠
             # 若需真正的黑白虚线花线，需改 QGIS API 调用；当前版本用双线近似
             from qgis.core import QgsSimpleLineSymbolLayer, QgsLineSymbol as _LS
@@ -364,6 +365,10 @@ def _style_layer(lyr, style_path: str | None, preset_name: str = "general"):
         # 居民地层（乡镇/村庄）用 GB/T 20257 标准符号：实心黑圆点(约1.1mm)+细白描边(晕渲底图上可辨)；
         # 其他点层=主题要素保持预设色（general 红 / hydro 蓝 / transport 橙）
         # 语义点符号（GB/T 20257.3）：政府驻地五角星 / 医疗红十字 / 教育三角 —— 层名自动识别
+            # 触发词：层名/路径含 "政府"/"驻地"/"capital"/"government"/"seat" → 五角星红(215,48,31)
+            #         "医院"/"医疗"/"卫生"/"hospital"/"clinic"/"health" → 实心十字红(200,30,30) [用 cross_fill]
+            #         "学校"/"教育"/"school"/"university" → 三角蓝(30,90,170)
+            # 坑：cross 是描边型形状(fill 无效)，必须 cross_fill；QColor/QRect 等必须在函数内 local import
         _nm_pt = (lyr.name() or "").lower() + (lyr.source() or "").lower()
         if any(k in _nm_pt for k in ("政府", "驻地", "capital", "government", "seat")):
             sym = QgsMarkerSymbol.createSimple({"name": "star", "color": "215,48,31,255",
