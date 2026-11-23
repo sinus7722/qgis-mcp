@@ -186,7 +186,21 @@ def _style_layer(lyr, style_path: str | None, preset_name: str = "general"):
         else:
             # 面层当背景板，配色随预设（general 暖灰 / hydro 浅蓝 / transport 暖沙）
             _nm_lower = (lyr.name() or "").lower() + (lyr.source() or "").lower()
-            if any(k in _nm_lower for k in ("waterpoly", "水面", "湖", "库", "water")):
+            if any(k in _nm_lower for k in ("危险", "灾害", "风险", "hazard", "disaster", "risk", "danger")):
+                # 危险区语义：无填充+红色斜晕线边框（GB/T 20257 灾害区表达），不遮底图
+                from qgis.core import QgsLinePatternFillSymbolLayer, QgsSimpleLineSymbolLayer
+                from qgis.PyQt.QtGui import QColor as _QC
+                line_fill = QgsLinePatternFillSymbolLayer()
+                line_fill.setColor(_QC(200, 40, 30, 220))
+                line_fill.setLineWidth(0.35)
+                line_fill.setAngle(45.0)
+                fsym = QgsFillSymbol([line_fill])  # 填充层=红斜晕线（构造即设层）
+                outline = QgsSimpleLineSymbolLayer()
+                outline.setColor(_QC(200, 40, 30, 255))
+                outline.setWidth(0.7)
+                fsym.appendSymbolLayer(outline)  # 追加实线边框
+                sym = fsym
+            elif any(k in _nm_lower for k in ("waterpoly", "水面", "湖", "库", "water")):
                 # 水面语义: 半透明柔蓝, 嵌地形不抢戏
                 sym = QgsFillSymbol.createSimple({"color": "140,175,210,150",
                                                   "outline_color": "70,110,160,255", "outline_width": "0.4"})
@@ -203,6 +217,26 @@ def _style_layer(lyr, style_path: str | None, preset_name: str = "general"):
         # 等高线语义规则：文件名含 contour/等高线 → 国标棕色，ELEV%100==0 计曲线加粗
         _lname = (lyr.name() or "").lower()
         eidx = lyr.fields().lookupField("ELEV") if hasattr(lyr, "fields") else -1
+        _nm_line = _lname + (lyr.source() or "").lower()
+        if any(k in _nm_line for k in ("铁路", "railway", "rail")) and not any(k in _nm_line for k in ("station", "站")):
+            # 国标铁路符号：双线平行黑线(宽度0.5，间隔0.8mm)——比花线在低dpi下更可靠
+            # 若需真正的黑白虚线花线，需改 QGIS API 调用；当前版本用双线近似
+            from qgis.core import QgsSimpleLineSymbolLayer, QgsLineSymbol as _LS
+            from qgis.PyQt.QtGui import QColor as _QC
+            rail_line1 = QgsSimpleLineSymbolLayer()
+            rail_line1.setColor(_QC(20, 20, 20, 255))
+            rail_line1.setWidth(0.5)
+            rail_line1.setOffset(-0.4)
+            rail_line2 = QgsSimpleLineSymbolLayer()
+            rail_line2.setColor(_QC(20, 20, 20, 255))
+            rail_line2.setWidth(0.5)
+            rail_line2.setOffset(0.4)
+            rsym = _LS()
+            rsym.appendSymbolLayer(rail_line1)
+            rsym.appendSymbolLayer(rail_line2)
+            _KEEPALIVE.append(rsym)
+            lyr.setRenderer(QgsSingleSymbolRenderer(rsym))
+            return
         if ("contour" in _lname or "等高线" in _lname) and eidx >= 0:
             from qgis.core import QgsRuleBasedRenderer
             major = QgsLineSymbol.createSimple({"color": "139,69,19,255", "width": "0.55", "capstyle": "flat"})
@@ -329,8 +363,27 @@ def _style_layer(lyr, style_path: str | None, preset_name: str = "general"):
     else:
         # 居民地层（乡镇/村庄）用 GB/T 20257 标准符号：实心黑圆点(约1.1mm)+细白描边(晕渲底图上可辨)；
         # 其他点层=主题要素保持预设色（general 红 / hydro 蓝 / transport 橙）
+        # 语义点符号（GB/T 20257.3）：政府驻地五角星 / 医疗红十字 / 教育三角 —— 层名自动识别
+        _nm_pt = (lyr.name() or "").lower() + (lyr.source() or "").lower()
+        if any(k in _nm_pt for k in ("政府", "驻地", "capital", "government", "seat")):
+            sym = QgsMarkerSymbol.createSimple({"name": "star", "color": "215,48,31,255",
+                                                "outline_color": "255,255,255,255",
+                                                "outline_width": "0.2", "size": "3.2"})
+        elif any(k in _nm_pt for k in ("医院", "医疗", "卫生", "hospital", "clinic", "health")):
+            # 坑：cross 是描边型形状(fill 无效,白 outline 在白底隐身)——必须用 cross_fill 实心十字
+            sym = QgsMarkerSymbol.createSimple({"name": "cross_fill", "color": "200,30,30,255",
+                                                "outline_color": "255,255,255,255",
+                                                "outline_width": "0.2", "size": "2.6"})
+        elif any(k in _nm_pt for k in ("学校", "教育", "school", "university", "college")):
+            sym = QgsMarkerSymbol.createSimple({"name": "triangle", "color": "30,90,170,255",
+                                                "outline_color": "255,255,255,255",
+                                                "outline_width": "0.2", "size": "2.6"})
+        else:
+            sym = None  # 走下方居民地/主题色逻辑
         _is_res = any(k in (lyr.name() or "") for k in ("乡镇", "村庄", "居民", "镇", "村", "town", "vill"))
-        if _is_res:
+        if sym is not None:
+            pass  # 语义符号已定
+        elif _is_res:
             sym = QgsMarkerSymbol.createSimple({"name": "circle", "color": "20,20,20,255",
                                                 "outline_color": "255,255,255,255",
                                                 "outline_width": "0.15", "size": "1.1"})
