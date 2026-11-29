@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(r"D:\dsh-space\qgis-mcp")
+ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 OUT = ROOT / "out"
 QGIS_BAT = ROOT / "qgis_env.bat"
@@ -54,16 +54,16 @@ def render_scene():
     scene = OUT / "_verify_scene.py"
     scene.write_text(
         "# -*- coding: utf-8 -*-\n"
-        'import sys\n'
-        'sys.path.insert(0, "D:/dsh-space/qgis-mcp")\n'
+        "import sys\n"
+        f'sys.path.insert(0, "{ROOT.as_posix()}")\n'
         "import server\n"
         "r = server.qgis_compose(\n"
-        '    data_paths=[\n'
-        '        "D:/dsh-space/qgis-mcp/data/osm_water_final.geojson",\n'
-        '        "D:/dsh-space/qgis-mcp/data/hengzhou_boundary.geojson",\n'
-        '        "D:/dsh-space/qgis-mcp/data/towns.geojson",\n'
+        "    data_paths=[\n"
+        f'        "{ROOT.as_posix()}/data/osm_water_final.geojson",\n'
+        f'        "{ROOT.as_posix()}/data/hengzhou_boundary.geojson",\n'
+        f'        "{ROOT.as_posix()}/data/towns.geojson",\n'
         "    ],\n"
-        '    out_path="D:/dsh-space/qgis-mcp/out/_verify_render.png",\n'
+        f'    out_path="{ROOT.as_posix()}/out/_verify_render.png",\n'
         '    title="pipeline-verify",\n'
         '    preset="general",\n'
         '    label_fields=["", "", "tn"],\n'
