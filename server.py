@@ -1309,6 +1309,28 @@ def qgis_batch_render(plan_json: str) -> str:
     return json.dumps(results, ensure_ascii=False, indent=1)
 
 
+@mcp.tool()
+def qgis_fetch_osm(bbox: list[float], kinds: list[str], out_path: str) -> str:
+    """从 OpenStreetMap 抓取 POI/要素，存为 GeoJSON (WGS84) 供出图。
+
+    数据源：Overpass API（镜像自动降级：mail.ru → osm.ch → overpass-api.de）。
+    免 key、免注册。多 kind 自动拆分成多个文件（QGIS 混合几何只渲一种类型）。
+
+    Args:
+        bbox: [南, 西, 北, 东] 经纬度范围（WGS84 度），如广州越秀 [23.10,113.25,23.16,113.33]。
+        kinds: 要素类型列表，可选值：
+            hospital/clinic/pharmacy（医疗）、school/kindergarten/university（教育）、
+            gov/police（政务）、market/supermarket（商业）、park/water/river（绿地水系）、
+            road（主干道）、building（建筑）。
+        out_path: 输出 .geojson 绝对路径，必须位于 out\\ 目录下；
+            多 kind 时自动写成 <stem>_<kind>.geojson。
+    """
+    from osm_fetch import save
+    out_path = _check_out(out_path)
+    r = save(bbox, kinds, out_path)
+    return json.dumps(r, ensure_ascii=False, indent=1)
+
+
 if __name__ == "__main__":
     # stdio 传输；NO_PROXY 由启动 bat 注入（httpx 崩溃坑，见 cad-mcp）
     mcp.run(transport="stdio")

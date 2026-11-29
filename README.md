@@ -14,6 +14,7 @@
 | `qgis_render` | 对单个 geojson/shp/tif 渲染快照 PNG | 单图层快检 |
 | `qgis_compose` | **核心工具**：多层合成 A4 横版标准地图，含中文图例、比例尺、指北针、UTM 投影 | 生产出图 |
 | `qgis_batch_render` | 批量渲染多个路径为独立 PNG | 批量导出 |
+| `qgis_fetch_osm` | 从 OpenStreetMap 抓取 POI/要素（医院/学校/公园/道路等 15 类），存 GeoJSON 供出图 | 没有本地数据时先抓后画 |
 
 ### qgis_compose 参数说明
 
@@ -81,6 +82,23 @@ cmd /c qgis_env.bat
 重启 DSH 生效。**回滚** = 删那段 + 重启。
 
 ---
+
+## OSM 数据获取（qgis_fetch_osm）
+
+免 key、免注册。数据源 Overpass API，镜像自动降级（mail.ru → osm.ch → overpass-api.de），本机实测 mail.ru 直连可用、数据小时级新鲜。
+
+```json
+{"tool": "qgis_fetch_osm",
+ "args": {"bbox": [23.10, 113.25, 23.16, 113.33],
+          "kinds": ["hospital", "school", "park"],
+          "out_path": "D:/.../out/gz_poi.geojson"}}
+```
+
+- bbox 顺序 **[南, 西, 北, 东]**（Overpass 惯例），WGS84 度
+- 15 类 kind：hospital/clinic/pharmacy、school/kindergarten/university、gov/police、market/supermarket、park/water/river、road、building
+- 多 kind 自动拆成 `<stem>_<kind>.geojson`——QGIS 对混合几何 GeoJSON 只渲染第一种类型，拆分后每类可配独立 preset
+- 坐标系 WGS84 (EPSG:4326)，与 OSM 原生一致，无 GCJ-02 偏移
+- Overpass 公共镜像有公平使用限制，bbox 控制在一个城市量级；被限流时等几分钟再试
 
 ## 测试与验证
 
