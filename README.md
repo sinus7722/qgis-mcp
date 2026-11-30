@@ -48,15 +48,23 @@
 ### 环境要求
 
 - **Windows 10+**
-- **QGIS 3.44.12 LTR**：`C:\Program Files\QGIS 3.44.12\apps\qgis-ltr`（安装后自带 Python 3.12 + PyQGIS）
-- **hermes venv Python 3.11**：`C:\Users\<user>\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe`
-  - 必须装 `numpy-stl`、`matplotlib`：`pip install numpy-stl matplotlib`
-  - **严禁**混用系统 C:\Python314（numpy cp311 pyd 会崩）
+- **QGIS 3.34+（推荐 LTR 3.44）**：[OSGeo4W 安装器](https://qgis.org/download/)，默认装 `C:\Program Files\QGIS ...`，自带 Python + PyQGIS，无需单独配环境
+- **MCP Python SDK**：装进 QGIS 自带的 python：`"<QGIS>\bin\python-qgis-ltr.bat" -m pip install fastmcp`
+- **网络**：至少一个 Overpass 镜像可达（免费，免 key）
+
+### 安装体检（第一次先跑这个）
+
+```bash
+cmd /c qgis_env.bat doctor.py     # 在 QGIS python 环境里全面体检
+python doctor.py --no-net         # 离线模式（跳过镜像探测）
+```
+
+doctor 逐项检查：OSGeo4W 位置与版本、PyQGIS/SDK 可导入、out 目录可写、Overpass 镜像连通性，缺什么会用人话告诉你怎么修。退出码：0 全好 / 1 有警告 / 2 有阻断问题。
 
 ### 本地运行（stdio MCP server）
 
 ```bash
-cd D:\dsh-space\qgis-mcp
+cd <repo>
 cmd /c qgis_env.bat
 # 然后发送 MCP JSON-RPC messages via stdin/stdout
 ```
@@ -74,7 +82,7 @@ cmd /c qgis_env.bat
       config:
         serverName: qgis
         transport: stdio
-        command: 'D:\\dsh-space\\qgis-mcp\\qgis_env.bat'
+        command: 'C:/path/to/qgis-mcp/qgis_env.bat'
         args: []
         toolCallTimeoutMs: 120000
 ```
@@ -107,8 +115,8 @@ cmd /c qgis_env.bat
 ### Pipeline 自检（建议每次改 server.py 后跑）
 
 ```bash
-cd D:\dsh-space\qgis-mcp
-"D:/Users/<user>/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe" verify_pipeline.py
+cd <repo>
+cmd /c qgis_env.bat verify_pipeline.py
 ```
 
 三段式：
@@ -166,24 +174,22 @@ python test_mcp_client.py  # 需先在 env 里设 QT_QPA_PLATFORM=windows
 
 ```
 qgis-mcp/
-├── server.py              # FastMCP server 主逻辑 (~1300 行)
+├── server.py              # FastMCP server 主逻辑（4 个工具 + 语义符号 + 标准版式）
+├── osm_fetch.py           # Overpass 抓取（镜像降级/bbox 校验/ODbL 署名）
+├── doctor.py              # 安装体检（陌生机器第一步跑这个）
 ├── map_qa.py              # 地图自动质检工具（七项 PASS/FAIL）
 ├── qgis_env.bat           # QGIS 环境启动器（纯 ASCII！UTF-8 注释会撕碎 cmd）
-├── verify_pipeline.py     # 三段式 pipeline 自检
+├── verify_pipeline.py     # 三段式 pipeline 自检（需本机 data/ 基线）
+├── smoke.py               # 渲染冒烟（需本机 data/，非必需）
 ├── test_mcp_client.py     # MCP 协议冒烟测试
+├── test_attribution.py    # ODbL 署名链路端到端回归（真实 fetch+compose）
+├── tests/fixtures/        # 夹具 shp（test_landuse / test_roads）
+├── examples/              # 广州越秀 OSM 样例包（开箱渲染检查）
+├── references/            # 竞品分析等背景文档
+├── CHANGELOG.md
 ├── README.md
-├── LICENSE                # MIT
-├── .gitignore
-├── data/                  # 测试数据（.gitignore 忽略；首次运行时可从 GitHub release 拉取）
-│   ├── hengzhou_boundary.geojson   # 横州市界（EPSG:4490）
-│   ├── osm_water_final.geojson     # OSM 真实水域（经 osm2geojson 处理）
-│   ├── osm_rivers.geojson          # OSM 河流线
-│   ├── towns.geojson               # 18 个乡镇点
-│   ├── vills.geojson               # 村级点（备用）
-│   ├── terrain_bg.png              # terrarium DEM 晕渲底图（z12）
-│   └── golden_compose.png          # 基线合成图（pipeline 自检用）
+├── LICENSE                # MIT（代码；数据见下方数据许可）
 └── out/                   # 输出目录（.gitignore 忽略）
-    └── golden_compose.png   # 最近一次 compose 产物
 ```
 
 ---
