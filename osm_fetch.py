@@ -44,8 +44,29 @@ MIRRORS = [
 
 
 def build_query(bbox: list[float], kinds: list[str], timeout: int = 25) -> str:
-    """bbox=[s,w,n,e]（Overpass 顺序），kinds 是 PRESETS 的键。"""
+    """bbox=[s,w,n,e]（Overpass 顺序），kinds 是 PRESETS 的键。
+
+    校验失败抛 ValueError，且能识别最常见的错误——按 GeoJSON 惯例传了
+    [minLon,minLat,maxLon,maxLat]，报错里直接给出纠正后的顺序。
+    """
     s, w, n, e = bbox
+    bad = None
+    if not (-90 <= s <= 90 and -90 <= n <= 90):
+        # 纬度位出现 |值|>90：极可能是 GeoJSON 顺序（lon 在前）
+        if -90 <= w <= 90 and -90 <= e <= 90:
+            bad = (f"bbox 数值超出纬度范围（s={s}, n={e} 疑似经度）。"
+                   f"本接口要求 Overpass 顺序 [南,西,北,东]=[lat_min,lon_min,lat_max,lon_max]；"
+                   f"你若按 GeoJSON 惯例 [minLon,minLat,maxLon,maxLat]，应改为 "
+                   f"[{w},{s},{e},{n}]。")
+        else:
+            bad = f"bbox 非法：纬度 s={s}, n={n} 超出 ±90。"
+    elif not (s < n and w < e):
+        bad = (f"bbox 需满足 南<北 且 西<东，收到 [s={s},w={w},n={n},e={e}]。"
+               f"顺序为 [南,西,北,东]（WGS84 度）。")
+    elif not (-180 <= w <= 180 and -180 <= e <= 180):
+        bad = f"bbox 经度越界：w={w}, e={e}。"
+    if bad:
+        raise ValueError(bad)
     b = f"({s},{w},{n},{e})"
     parts = []
     for k in kinds:
