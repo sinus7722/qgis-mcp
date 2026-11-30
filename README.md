@@ -87,6 +87,8 @@ cmd /c qgis_env.bat
 
 免 key、免注册。数据源 Overpass API，镜像自动降级（mail.ru → osm.ch → overpass-api.de），本机实测 mail.ru 直连可用、数据小时级新鲜。
 
+**署名要求（ODbL）**：OSM 数据为 © OpenStreetMap contributors（ODbL 许可），衍生作品再分发时必须携带该署名。本工具已在三处自动落实：GeoJSON 的 `_meta.attribution` 字段、`qgis_fetch_osm` 返回摘要、`qgis_compose` 成图右下角署名页脚（默认自动，`attribution: "none"` 可显式关闭）。
+
 ```json
 {"tool": "qgis_fetch_osm",
  "args": {"bbox": [23.10, 113.25, 23.16, 113.33],
@@ -213,4 +215,6 @@ qgis-mcp/
 
 ## 许可
 
-MIT — 详见 [LICENSE](LICENSE)。
+代码 MIT — 详见 [LICENSE](LICENSE)。
+
+通过 `qgis_fetch_osm` 获取的数据为 OpenStreetMap 数据，许可 **ODbL 1.0**（© OpenStreetMap contributors）。**代码 MIT 许可不覆盖数据**：再分发抓取结果或其衍生图件（对外发布超过适度使用的图幅/瓦片）时，必须附署名与 ODbL 链接；顺带一提，瓦片级再分发还受 OSMF 瓦片使用政策约束。`examples/` 中的示例数据为 OSM 衍生物，同样适用。

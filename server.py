@@ -918,6 +918,7 @@ def qgis_compose(
     basemap: str = "",
     label_fields: list[str] | None = None,
     legend_exclude: list[str] | None = None,
+    attribution: str = "auto",
 ) -> str:
     """标准版式成图（专题地图用）：地图 + 图名 + 图例 + 比例尺 + 指北针，A4 横版 PNG。
 
@@ -1118,6 +1119,30 @@ def qgis_compose(
         layout.addLayoutItem(sub)
         sub.attemptMove(QgsLayoutPoint(8, 14, QgsUnitTypes.LayoutMillimeters))
         sub.attemptResize(QgsLayoutSize(281, 6, QgsUnitTypes.LayoutMillimeters))
+
+    # 数据署名页脚（右下角图外，y=196 与左下比例尺同行）：auto 模式自动收集
+    # GeoJSON _meta.attribution（当前仅 OSM/ODbL），"none" 显式关闭。
+    if attribution != "none":
+        _attrs = []
+        if attribution != "auto":
+            _attrs.append(attribution)
+        else:
+            for _p in data_paths:
+                try:
+                    with open(_p, encoding="utf-8") as _f:
+                        _a = (json.load(_f).get("_meta") or {}).get("attribution")
+                    if _a and _a not in _attrs:
+                        _attrs.append(_a)
+                except Exception:
+                    pass
+        if _attrs:
+            _foot = QgsLayoutItemLabel(layout)
+            _foot.setText(" \u00b7 ".join(_attrs))
+            _foot.setFont(QFont("Microsoft YaHei", 7))
+            _foot.setFontColor(QColor(130, 130, 130))
+            layout.addLayoutItem(_foot)
+            _foot.attemptMove(QgsLayoutPoint(160, 196, QgsUnitTypes.LayoutMillimeters))
+            _foot.attemptResize(QgsLayoutSize(129, 6, QgsUnitTypes.LayoutMillimeters))
 
     # 外图廓（国标双图廓外线）：必须在 map 之前 add
     from qgis.core import QgsLayoutItemShape, QgsLayoutMeasurement

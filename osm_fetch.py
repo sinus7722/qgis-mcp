@@ -17,6 +17,10 @@ import time
 import urllib.request
 import urllib.parse
 
+# ODbL 署名：衍生数据再分发时必须携带（README「数据许可」节）。
+# 写入每个 GeoJSON 的 _meta 和 save() 返回值，qgis_compose 自动收集入图。
+ATTRIBUTION = "\u00a9 OpenStreetMap contributors"
+
 # kind → (overpass 过滤器, 几何模式)。center=取代表点，geom=保留完整几何
 PRESETS = {
     "hospital":     ('["amenity"="hospital"]', "center"),
@@ -144,7 +148,8 @@ def fetch_geojson(bbox: list[float], kinds: list[str], timeout: int = 25,
             fc = {"type": "FeatureCollection", "features": feats,
                   "_meta": {"source": url, "bbox": bbox, "kinds": kinds,
                             "elapsed_s": round(dt, 1),
-                            "osm_timestamp": raw.get("osm3s", {}).get("timestamp_osm_base", "")}}
+                            "osm_timestamp": raw.get("osm3s", {}).get("timestamp_osm_base", ""),
+                            "attribution": ATTRIBUTION}}
             return fc, url
         except Exception as e:  # 网络/解析失败 → 下一个镜像
             errors.append(f"{url}: {type(e).__name__} {str(e)[:120]}")
@@ -184,6 +189,7 @@ def save(bbox: list[float], kinds: list[str], out_path: str,
         "count": len(fc["features"]),
         "mirror": mirror,
         "osm_timestamp": fc["_meta"]["osm_timestamp"],
+        "attribution": ATTRIBUTION,
         "hint": "多 kind 已拆分（QGIS 混合几何只渲一种类型）；"
                 "用 qgis_render/qgis_compose 直接加载（WGS84），每文件可配独立 preset",
     }
