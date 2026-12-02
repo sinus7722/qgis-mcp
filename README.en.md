@@ -1,0 +1,82 @@
+# qgis-mcp
+
+[中文文档](README.md) | **English**
+
+MCP server that turns QGIS into an AI-usable cartography backend: 4 tools for map
+inspection, rendering, print-layout composition, and OSM data fetching — with
+semantic cartography (gov stars, hospital crosses, school triangles, double
+railways) and GB/T 20257-style map furniture built in.
+
+**Positioning**: unlike existing QGIS MCP servers (which are screen-automation
+wrappers around the GUI), this one drives PyQGIS headless (`QT_QPA_PLATFORM=offscreen`)
+— no GUI, no screenshots-of-screenshots, safe to run on a server.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `qgis_info` | Layer/file inspection: CRS, feature count, extent, fields |
+| `qgis_render` | Quick snapshot PNG of stacked layers (no legend) |
+| `qgis_compose` | Print-layout composition: title, legend, scale bar (auto-calibrated), north arrow, km grid, double map frame, **auto data-attribution footer** |
+| `qgis_fetch_osm` | Fetch POIs/features from Overpass API (free, no key): 15 presets (hospital/school/park/road/building…), mirror fallback, auto file-splitting per kind |
+
+Semantic symbol layers trigger automatically from file names/fields: five-pointed
+stars for government, cross_fill for hospitals, triangles for schools, double-line
+railways, hatched risk zones.
+
+## Quick start
+
+**Requirements**: Windows 10+, [QGIS 3.34+ (LTR 3.44 recommended)](https://qgis.org/download/),
+MCP SDK inside QGIS's own python, and one reachable Overpass mirror.
+
+**Step 1 — run the doctor first:**
+
+```bash
+cmd /c qgis_env.bat doctor.py     # full check inside the QGIS python env
+python doctor.py --no-net         # offline mode (skips mirror probes)
+```
+
+It checks OSGeo4W location/version, PyQGIS & SDK imports, out-dir writability and
+Overpass reachability — and tells you in plain words how to fix what's missing.
+Exit codes: 0 all good / 1 warnings / 2 blocking.
+
+**Step 2 — start the server** (stdio MCP):
+
+```bash
+cmd /c qgis_env.bat
+```
+
+**Step 3 — fetch real data and render it:**
+
+```json
+{"tool": "qgis_fetch_osm",
+ "args": {"bbox": [23.10, 113.25, 23.16, 113.33],
+          "kinds": ["hospital", "school", "park"],
+          "out_path": "D:/.../out/gz_poi.geojson"}}
+```
+
+bbox order is **[south, west, north, east]** (Overpass convention) — validated
+upfront with an actionable error if you get it wrong.
+
+Then `qgis_compose` the resulting GeoJSON files into an A4 landscape PNG with
+title/legend/scale bar/north arrow. See [README.md](README.md) for the full
+tool reference, semantic symbol details, and QA pipeline.
+
+## Data license (ODbL)
+
+Code is MIT. Data fetched via `qgis_fetch_osm` is **OpenStreetMap data under
+ODbL 1.0** (© OpenStreetMap contributors) — the MIT license does **not** cover
+it. Redistribution of fetched results or derived maps requires attribution.
+The pipeline handles this automatically: attribution is embedded in every
+GeoJSON `_meta`, returned by `qgis_fetch_osm`, and rendered as a footer on
+`qgis_compose` output (opt out with `attribution: "none"`).
+
+## Known limitations
+
+- OSM POI coverage outside large Chinese cities is sparse (measured: a
+  prefecture-level county with ~1M population has 0 hospitals, 2 schools in
+  OSM). Fine for road skeletons and large-city work; for public-service
+  mapping in counties/townships bring your own data (an AMap adapter is planned).
+- QGIS 3.34+ required; tested on 3.44.12 LTR (OSGeo4W, offscreen).
+- Chinese map-output conventions (GB/T 20257) are baked in; the layout is
+  A4 landscape with kilometre grids — themable but opinionated.
