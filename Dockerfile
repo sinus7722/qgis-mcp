@@ -8,16 +8,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
     QGIS_MCP_OUT=/data/out \
     PYTHONUNBUFFERED=1
 
-# QGIS official repo (LTR) + python3-qgis for PyQGIS bindings
+# PyQGIS bindings from Ubuntu universe (no external repo/key — the
+# qgis.org downloads key redirects to a bucket that 403s from CI)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl gnupg python3 python3-pip \
-    && mkdir -p /etc/apt/keyrings \
-    && curl -fsSL https://qgis.org/downloads/qgis-2024.gpg.key \
-       | gpg --dearmor -o /etc/apt/keyrings/qgis-archive-keyring.gpg \
-    && echo "deb [signed-by=/etc/apt/keyrings/qgis-archive-keyring.gpg] https://qgis.org/ubuntu-ltr noble main" \
-       > /etc/apt/sources.list.d/qgis.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends python3-qgis \
+        ca-certificates python3 python3-pip python3-qgis \
     && rm -rf /var/lib/apt/lists/*
 
 # FastMCP (mcp package) — pip with --break-system-packages on Ubuntu 24.04
