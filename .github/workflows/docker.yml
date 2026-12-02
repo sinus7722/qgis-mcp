@@ -1,0 +1,42 @@
+name: docker-mcp-check
+
+# Mirrors the Glama container check: build the image, then speak MCP over
+# stdio (initialize + tools/list) and require a valid JSON-RPC response.
+on:
+  push:
+    branches: [master, main]
+    paths: ["Dockerfile", ".github/workflows/docker.yml", "server.py", "doctor.py", "osm_fetch.py"]
+  pull_request:
+    paths: ["Dockerfile", ".github/workflows/docker.yml", "server.py"]
+  workflow_dispatch:
+
+jobs:
+  build-and-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t qgis-mcp:ci .
+
+      - name: MCP initialize over stdio
+        run: |
+          RESP=$(echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | docker run -i --rm qgis-mcp:ci 2>/dev/null | head -1)
+          echo "$RESP"
+          echo "$RESP" | grep -q '"serverInfo"' || { echo "FAIL: no serverInfo in response"; exit 1; }
+
+      - name: MCP tools/list over stdio
+        run: |
+          printf '%s\n%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | docker run -i --rm qgis-mcp:ci 2>/dev/null > /tmp/all.out || true
+          grep -q '"qgis_info"' /tmp/all.out || { echo "FAIL: qgis_info not in tools/list"; cat /tmp/all.out; exit 1; }
+          echo "tools/list OK — qgis_info present"
+
+      - name: doctor inside container
+        run: |
+          docker run --rm --entrypoint python3 qgis-mcp:ci /app/doctor.py --no-net || true
