@@ -2,6 +2,8 @@
 
 **中文** | [English](README.en.md)
 
+[![MCP server](https://glama.ai/mcp/servers/sinus7722/qgis-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sinus7722/qgis-mcp)
+
 ![演示](examples/demo.gif)
 
 *渐进渲染：公园 → 医院红十字 → 学校三角 → 地名标注 → 标准版式成图（图名/图例/比例尺/署名）*

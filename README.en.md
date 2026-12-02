@@ -2,6 +2,8 @@
 
 [中文文档](README.md) | **English**
 
+[![MCP server](https://glama.ai/mcp/servers/sinus7722/qgis-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sinus7722/qgis-mcp)
+
 MCP server that turns QGIS into an AI-usable cartography backend: 4 tools for map
 inspection, rendering, print-layout composition, and OSM data fetching — with
 semantic cartography (gov stars, hospital crosses, school triangles, double
