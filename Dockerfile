@@ -14,8 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates python3 python3-pip python3-qgis \
     && rm -rf /var/lib/apt/lists/*
 
-# FastMCP (mcp package) — pip with --break-system-packages on Ubuntu 24.04
-RUN pip3 install --break-system-packages --no-cache-dir "mcp>=1.2,<2"
+# FastMCP. --ignore-installed: debian's jsonschema has no RECORD and pip
+# refuses to overwrite it; --break-system-packages: PEP 668 on 24.04.
+RUN pip3 install --break-system-packages --ignore-installed --no-cache-dir "mcp>=1.2,<2"
 
 WORKDIR /app
 COPY server.py doctor.py osm_fetch.py /app/
