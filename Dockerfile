@@ -21,9 +21,10 @@ RUN pip3 install --break-system-packages --ignore-installed --no-cache-dir "mcp>
 WORKDIR /app
 COPY server.py doctor.py osm_fetch.py /app/
 
-# writable output root + QGIS profile dir (QGIS needs a HOME)
+# writable output root + QGIS profile dir (QGIS needs a HOME).
+# No fixed UID: python3-qgis deps already claim 1000.
 RUN mkdir -p /data/out /home/qgis/.local/share/qgis \
-    && useradd -m -u 1000 qgis \
+    && useradd -m qgis \
     && chown -R qgis:qgis /data /home/qgis /app
 USER qgis
 ENV HOME=/home/qgis
