@@ -2,6 +2,10 @@
 
 **中文** | [English](README.en.md)
 
+![演示](examples/demo.gif)
+
+*渐进渲染：公园 → 医院红十字 → 学校三角 → 地名标注 → 标准版式成图（图名/图例/比例尺/署名）*
+
 无头 QGIS 制图 MCP server，专为 DeepSeek Harness（DSH）等 AI agent 设计。全程不开 GUI，在 Windows 上通过 stdio 接收 JSON-RPC 指令并返回 PNG/PDF。
 
 **特色**：语义符号层（政府星/医院十字/学校三角/双线铁路/斜晕线危险区）、地图 QA 质检、像素级基线回归测试、GB/T 20257 地形图合规支持。

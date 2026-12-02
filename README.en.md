@@ -11,6 +11,10 @@ railways) and GB/T 20257-style map furniture built in.
 wrappers around the GUI), this one drives PyQGIS headless (`QT_QPA_PLATFORM=offscreen`)
 — no GUI, no screenshots-of-screenshots, safe to run on a server.
 
+![Demo](examples/demo.gif)
+
+*Progressive render: parks -> hospital crosses -> school triangles -> labels -> print-layout composition (title/legend/scale bar/attribution).*
+
 ## Tools
 
 | Tool | What it does |

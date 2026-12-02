@@ -10,6 +10,7 @@
 - ODbL 署名链路：GeoJSON `_meta.attribution`、抓取返回摘要、`qgis_compose` 自动署名页脚（`attribution: "none"` 可关闭），README 数据许可说明
 - 语义符号层：政务五角星 / 医疗红十字 cross_fill / 学校三角 / 双线铁路 / 危险区斜晕线（关键词自动触发）
 - `qgis_compose` 标准版式：图名/元信息副标/国标双图廓/公里格网/比例尺定标/指北针/图例
+- 双语 README（`README.en.md`）+ 渐进渲染演示 GIF（`examples/demo.gif`，`make_demo_gif.py` 生成）
 - `doctor.py` 安装体检：OSGeo4W 位置/版本、PyQGIS/SDK 可导入、out 目录可写、Overpass 镜像连通性，逐项给修复提示（--no-net 离线模式）
 - `map_qa.py` 出图质检（像素回归）；`verify_pipeline.py` 三步自检；`examples/` 广州越秀样例包
 - `tests/fixtures/` 夹具数据（test_landuse / test_roads 两个 shp）
