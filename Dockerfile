@@ -8,10 +8,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     QGIS_MCP_OUT=/data/out \
     PYTHONUNBUFFERED=1
 
-# PyQGIS bindings from Ubuntu universe (no external repo/key — the
-# qgis.org downloads key redirects to a bucket that 403s from CI)
+# Install QGIS 4.4 from qgis.org repository (Ubuntu 24.04 noble)
+# Key workaround: use keyserver.ubuntu.com instead of qgis.org redirect
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates python3 python3-pip python3-qgis \
+        ca-certificates gnupg software-properties-common \
+    && apt-key adv --keyserver keyserver.ubuntu.com --recv-keys D155B8E6A419C5BE \
+    && add-apt-repository "deb https://qgis.org/ubuntu noble main" \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-qgis \
     && rm -rf /var/lib/apt/lists/*
 
 # FastMCP. --ignore-installed: debian's jsonschema has no RECORD and pip
