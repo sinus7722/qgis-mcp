@@ -2,7 +2,7 @@
 """QGIS MCP server — 无头 PyQGIS 渲染，给 DSH/Hermes 当制图工具。
 
 设计原则（吸取 cad-mcp 教训）:
-- 工具少而精（3 个），避免工具列表吃 token
+- 工具少而精（6 个），避免工具列表吃 token
 - stdio 传输，由 qgis_env.bat 提供 OSGeo4W 环境后拉起
 - 输出只允许写到 QGIS_MCP_OUT 指定的根（默认 server 同级 out\）
 - 不碰 GUI：QT_QPA_PLATFORM=offscreen
@@ -1332,6 +1332,52 @@ def qgis_batch_render(plan_json: str) -> str:
             continue
         results.append({"index": i, **r})
     return json.dumps(results, ensure_ascii=False, indent=1)
+
+
+@mcp.tool()
+def qgis_amap(action: str, query: str = "", city: str = "", lon: float = 0.0,
+              lat: float = 0.0, out_path: str = "", page_size: int = 20) -> str:
+    """高德地图数据查询（国内地址/POI/天气），Key 已内置配置。
+
+    坐标注意：高德返回 GCJ-02（火星坐标），与 OSM/WGS84 叠加有数百米偏移，
+    返回值中的 crs_note 有声明。做标注参考层没问题，别当精确底图。
+
+    Args:
+        action: geocode(地址→坐标) / regeo(坐标→地址) / poi(关键字搜POI,
+            存 GeoJSON 需给 out_path) / district(行政区划) / weather(天气,
+            需 adcode，可先用 district 查)
+        query: 地址/关键字/adcode（按 action 语义）
+        city: 可选，限定城市名或 adcode
+        lon/lat: regeo 用的坐标（GCJ-02）
+        out_path: 仅 poi 用，GeoJSON 输出路径（须在 out 目录 下），不给则只返回列表
+        page_size: poi 每页条数（默认 20，上限 25）
+    """
+    import amap_api
+    if action == "geocode":
+        r = amap_api.geocode(query, city=city)
+        return json.dumps({"ok": r is not None, "result": r}, ensure_ascii=False)
+    if action == "regeo":
+        r = amap_api.regeo(lon, lat)
+        return json.dumps({"ok": True, "result": r}, ensure_ascii=False)
+    if action == "poi":
+        if out_path:
+            out_path = _check_out(out_path)
+            r = amap_api.poi_save(query, out_path, city=city, page_size=min(page_size, 25))
+            return json.dumps(r, ensure_ascii=False)
+        pois = amap_api.poi(query, city=city, page_size=min(page_size, 25))
+        return json.dumps({"ok": True, "count": len(pois),
+                           "pois": pois, "attribution": amap_api.ATTRIBUTION,
+                           "crs_note": amap_api.CRS_NOTE}, ensure_ascii=False)
+    if action == "district":
+        r = amap_api.district(keywords=query, adcode=city)
+        return json.dumps({"ok": r is not None, "result": r}, ensure_ascii=False)
+    if action == "weather":
+        code = query
+        if not code and city:  # 允许 city 传 adcode
+            code = city
+        r = amap_api.weather(code)
+        return json.dumps({"ok": True, "result": r}, ensure_ascii=False)
+    raise ValueError(f"未知 action: {action}（可用 geocode/regeo/poi/district/weather）")
 
 
 @mcp.tool()
