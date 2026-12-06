@@ -69,6 +69,14 @@ Then `qgis_compose` the resulting GeoJSON files into an A4 landscape PNG with
 title/legend/scale bar/north arrow. See [README.md](README.md) for the full
 tool reference, semantic symbol details, and QA pipeline.
 
+**Docker (Linux containers, no QGIS install needed):** the official image is
+published on GHCR (public, free, anonymous pull):
+
+```bash
+docker pull ghcr.io/sinus7722/qgis-mcp:latest
+docker run -i --rm ghcr.io/sinus7722/qgis-mcp:latest   # stdio MCP, same JSON-RPC flow
+```
+
 ## Data license (ODbL)
 
 Code is MIT. Data fetched via `qgis_fetch_osm` is **OpenStreetMap data under

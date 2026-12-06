@@ -80,6 +80,18 @@ cmd /c qgis_env.bat
 
 `qgis_env.bat` 的作用：复刻 OSGeo4W 环境变量 → 设 `QT_QPA_PLATFORM=windows` → 拉起 python server.py。
 
+### Docker 运行（Linux 容器，免装 QGIS）
+
+官方镜像已发布到 GitHub Container Registry（公开、匿名可拉，免费）：
+
+```bash
+docker pull ghcr.io/sinus7722/qgis-mcp:latest
+# stdio 方式（和上面本地运行同样的 JSON-RPC 交互）：
+docker run -i --rm ghcr.io/sinus7722/qgis-mcp:latest
+```
+
+适合 Linux/CI/容器化 Agent 宿主；Windows 本机仍推荐上面的原生方式。
+
 ### 在 DeepSeek Harness（DSH）中接入
 
 编辑 `~/.dsh-beta/profiles/<profile>/cordis.patch.yml`，添加：
