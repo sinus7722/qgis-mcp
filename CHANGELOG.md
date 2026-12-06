@@ -3,6 +3,13 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 正式版本号从 v0.1.0 起，此前提交历史（2026-11 初始提交起）在下方回溯归纳。
 
+## [0.2.0] - 2026-12-06
+
+### Added
+- 官方 MCP Registry 收录：`io.github.sinus7722/qgis-mcp`（OCI 包 `ghcr.io/sinus7722/qgis-mcp:0.2.0`，stdio），`server.json` + tag 触发的发布 workflow（GitHub OIDC 免凭据）
+- GHCR 公开镜像 `ghcr.io/sinus7722/qgis-mcp`（`:latest` + 版本 tag），Dockerfile 加 `io.modelcontextprotocol.server.name` 归属注解
+- `glama.json`（Glama 认领所有权）、GitHub topics、README MCP Registry 徽章
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

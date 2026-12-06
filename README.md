@@ -4,6 +4,7 @@
 
 [![MCP server](https://glama.ai/mcp/servers/sinus7722/qgis-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sinus7722/qgis-mcp)
 [![Agensi](https://img.shields.io/badge/Agensi-Skill_Listing_(Free)-4f46e5)](https://www.agensi.io/skills/qgis-mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-Listed-6d28d9)](https://registry.modelcontextprotocol.io/#/io.github.sinus7722%2Fqgis-mcp)
 
 ![演示](examples/demo.gif)
 
