@@ -6,7 +6,9 @@
   "version": "0.2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sinus7722/qgis-mcp"
+    "url": "https://github.com/sinus7722/qgis-mcp",
+    "source": "github",
+    "id": "1468599831"
   },
   "license": "MIT",
   "packages": [
