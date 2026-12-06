@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sinus7722/qgis-mcp",
+  "title": "qgis-mcp — Headless QGIS Cartography MCP",
+  "description": "Headless QGIS MCP server: fetch OSM data, compose GB/T-style cartographic print layouts, render A4 maps with legend, scale bar and semantic symbols over stdio.",
+  "version": "0.2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sinus7722/qgis-mcp"
+  },
+  "license": "MIT",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/sinus7722/qgis-mcp:0.2.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

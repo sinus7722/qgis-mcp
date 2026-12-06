@@ -3,6 +3,9 @@
 # Smoke:  echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' | docker run -i --rm qgis-mcp
 FROM ubuntu:24.04
 
+# MCP Registry ownership annotation (required for OCI package verification)
+LABEL io.modelcontextprotocol.server.name="io.github.sinus7722/qgis-mcp"
+
 ENV DEBIAN_FRONTEND=noninteractive \
     QT_QPA_PLATFORM=offscreen \
     QGIS_MCP_OUT=/data/out \
