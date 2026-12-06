@@ -3,6 +3,7 @@
 **中文** | [English](README.en.md)
 
 [![MCP server](https://glama.ai/mcp/servers/sinus7722/qgis-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sinus7722/qgis-mcp)
+[![Agensi](https://img.shields.io/badge/Agensi-Skill_Listing_(Free)-4f46e5)](https://www.agensi.io/skills/qgis-mcp)
 
 ![演示](examples/demo.gif)
 

@@ -3,6 +3,7 @@
 [中文文档](README.md) | **English**
 
 [![MCP server](https://glama.ai/mcp/servers/sinus7722/qgis-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sinus7722/qgis-mcp)
+[![Agensi](https://img.shields.io/badge/Agensi-Skill_Listing_(Free)-4f46e5)](https://www.agensi.io/skills/qgis-mcp)
 
 MCP server that turns QGIS into an AI-usable cartography backend: 4 tools for map
 inspection, rendering, print-layout composition, and OSM data fetching — with
