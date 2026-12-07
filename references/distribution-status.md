@@ -1,6 +1,6 @@
 # qgis-mcp 分发/注册状态
 
-更新：2026-12-06（维护人：Hermes，例行跟进见每日对账）
+更新：2026-12-07（维护人：Hermes，例行跟进见每日对账）
 
 | 渠道 | 状态 | 入口 / 备注 |
 |---|---|---|
@@ -9,7 +9,7 @@
 | 官方 MCP Registry | ✅ active | `io.github.sinus7722/qgis-mcp` v0.2.0，OCI 包，tag push v* 自动发布（publish-mcp.yml，OIDC） |
 | GHCR 镜像 | ✅ 匿名可拉 | `ghcr.io/sinus7722/qgis-mcp:latest` / `:0.2.0`（master push 发 latest；tag push 发版本） |
 | Agensi | ✅ Live (Free) | https://www.agensi.io/skills/qgis-mcp；creator 页 slug=`qgis-lab`（30 天锁定） |
-| Glama | ⏳ 未收录 | https://glama.ai/mcp/servers/sinus7722/qgis-mcp 目前 404；官方注册表条目已建，等 Glama 周期性摄取。若 12-08 仍 404：走表单提交，需用户在浏览器登录一次 GitHub（vault 无 GitHub 凭据） |
+| Glama | ✅ 已收录 | https://glama.ai/mcp/servers/sinus7722/qgis-mcp 已上线（12-07 实测 200，profile 完整：README 中英、MIT、4 tools、integrations、maintainer 数据）。下一步：在 PR #21445 评论告知 Glama 已上线，申请移除 `missing-glama` 标签 |
 | awesome-mcp-servers | ⏳ PR open | punkpeye/awesome-mcp-servers#21445，标签 `missing-glama`；Glama 上线后评论并可申请移除标签 |
 
 ## 复跑注册表发布
