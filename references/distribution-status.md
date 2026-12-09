@@ -9,8 +9,9 @@
 | 官方 MCP Registry | ✅ active | `io.github.sinus7722/qgis-mcp` v0.2.0，OCI 包，tag push v* 自动发布（publish-mcp.yml，OIDC） |
 | GHCR 镜像 | ✅ 匿名可拉 | `ghcr.io/sinus7722/qgis-mcp:latest` / `:0.2.0`（master push 发 latest；tag push 发版本） |
 | Agensi | ✅ Live (Free) | https://www.agensi.io/skills/qgis-mcp；creator 页 slug=`qgis-lab`（30 天锁定） |
-| Glama | ✅ 已收录 | https://glama.ai/mcp/servers/sinus7722/qgis-mcp 已上线（12-07 实测 200，profile 完整：README 中英、MIT、4 tools、integrations、maintainer 数据）。下一步：在 PR #21445 评论告知 Glama 已上线，申请移除 `missing-glama` 标签 |
-| awesome-mcp-servers | ⏳ PR open | punkpeye/awesome-mcp-servers#21445，标签 `missing-glama`；Glama 上线后评论并可申请移除标签 |
+| Glama | ✅ 已收录 | https://glama.ai/mcp/servers/sinus7722/qgis-mcp 已上线（12-07 实测 200，12-08 复核，profile 完整：README 中英、MIT、4 tools、integrations、maintainer 数据） |
+| awesome-mcp-servers | ⏳ PR open | punkpeye/awesome-mcp-servers#21445；12-08 已评论告知 Glama+官方 Registry 上线，申请摘 `missing-glama` 标签，等维护者 |
+| mcprush.com | ✅ 已自动收录（未 claim） | 12-08 邮件：对方抓 GHCR 镜像自动上架 https://mcprush.com/sinus7722/qgis-mcp-headless-qgis-cartography 。可选：免费 claim 获得管理/分析工具；托管与变现报价与"弃云端托管+开源免费"决策冲突，暂不 claim，观望流量真实性 |
 
 ## 复跑注册表发布
 
