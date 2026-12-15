@@ -16,3 +16,13 @@ desktop.ini
 # 本地密钥（绝不进仓库）
 .env
 *.local.json
+
+# 构建产物
+dist/
+build/
+*.egg-info/
+
+# 本地备份与推广材料
+*.bak-*
+skill-zip/
+outreach/

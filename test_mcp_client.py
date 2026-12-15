@@ -7,7 +7,7 @@ import sys
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-BAT = r"D:\dsh-space\qgis-mcp\qgis_env.bat"
+BAT = r"C:\dsh-space\qgis-mcp\qgis_env.bat"
 
 
 async def main():
@@ -22,25 +22,25 @@ async def main():
 
             # info
             r = await session.call_tool("qgis_info", {
-                "data_path": r"D:\资料\SINUS-旧账号备份\GIS_Data\disaster_points.shp"})
+                "data_path": r"C:\资料\SINUS-旧账号备份\GIS_Data\disaster_points.shp"})
             print("=== qgis_info ===")
             print(r.content[0].text[:400])
 
             # render
             r = await session.call_tool("qgis_render", {
                 "data_paths": [
-                    r"D:\资料\SINUS-旧账号备份\GIS_Data\hengzhou.shp",
-                    r"D:\资料\SINUS-旧账号备份\GIS_Data\river.shp",
-                    r"D:\资料\SINUS-旧账号备份\GIS_Data\disaster_points.shp",
+                    r"C:\资料\SINUS-旧账号备份\GIS_Data\hengzhou.shp",
+                    r"C:\资料\SINUS-旧账号备份\GIS_Data\river.shp",
+                    r"C:\资料\SINUS-旧账号备份\GIS_Data\disaster_points.shp",
                 ],
-                "out_path": r"D:\dsh-space\qgis-mcp\out\mcp_e2e.png",
+                "out_path": r"C:\dsh-space\qgis-mcp\out\mcp_e2e.png",
                 "title": "MCP 协议层端到端测试",
                 "width": 1400, "height": 1000,
             })
             print("=== qgis_render ===")
             print(r.content[0].text[:400])
 
-            print("DONE", os.path.exists(r"D:\dsh-space\qgis-mcp\out\mcp_e2e.png"))
+            print("DONE", os.path.exists(r"C:\dsh-space\qgis-mcp\out\mcp_e2e.png"))
 
 
 if __name__ == "__main__":

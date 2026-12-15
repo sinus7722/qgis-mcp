@@ -35,7 +35,37 @@ railways, hatched risk zones.
 ## Quick start
 
 **Requirements**: Windows 10+, [QGIS 3.34+ (LTR 3.44 recommended)](https://qgis.org/download/),
-MCP SDK inside QGIS's own python, and one reachable Overpass mirror.
+and one reachable Overpass mirror.
+
+**Install (PyPI, recommended)** — one command puts the server (with its MCP SDK
+dependencies) into QGIS's own python:
+
+```bash
+"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp
+```
+
+Then install the probe (any python; it's just an install helper) — it locates
+your QGIS and prints a ready-to-paste client config:
+
+```bash
+pip install qgis-mcp
+qgis-mcp --check
+```
+
+```json
+{
+  "mcpServers": {
+    "qgis": {
+      "command": "C:\\Program Files\\QGIS 3.44.12\\bin\\python-qgis-ltr.bat",
+      "args": ["-m", "server"]
+    }
+  }
+}
+```
+
+Rendered maps default to `~\qgis-mcp-out` (override with `QGIS_MCP_OUT`).
+Offline install: grab `qgis-mcp-<ver>-offline.zip` or the `.whl` from
+[Releases](https://github.com/sinus7722/qgis-mcp/releases).
 
 **Step 1 — run the doctor first:**
 

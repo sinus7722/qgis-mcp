@@ -48,7 +48,7 @@ def main() -> int:
     qroot, qver = None, None
     roots = []
     for pat in (r"C:\Program Files\QGIS*", r"C:\OSGeo4W*",
-                r"D:\Program Files\QGIS*", r"D:\OSGeo4W*"):
+                r"C:\Program Files\QGIS*", r"C:\OSGeo4W*"):
         roots += glob.glob(pat)
     for r in sorted(roots, reverse=True):
         if os.path.isfile(os.path.join(r, "bin", "o4w_env.bat")):

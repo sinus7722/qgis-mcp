@@ -59,8 +59,42 @@
 
 - **Windows 10+**
 - **QGIS 3.34+（推荐 LTR 3.44）**：[OSGeo4W 安装器](https://qgis.org/download/)，默认装 `C:\Program Files\QGIS ...`，自带 Python + PyQGIS，无需单独配环境
-- **MCP Python SDK**：装进 QGIS 自带的 python：`"<QGIS>\bin\python-qgis-ltr.bat" -m pip install fastmcp`
 - **网络**：至少一个 Overpass 镜像可达（免费，免 key）
+
+### 安装（PyPI，推荐）
+
+一条命令把服务端（含 MCP SDK 依赖）装进 QGIS 自带 python：
+
+```bash
+"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp
+```
+
+再装一个探针（任意 python，只是个安装助手），自动探测本机 QGIS 并打印可直接粘贴的客户端配置：
+
+```bash
+pip install qgis-mcp
+qgis-mcp --check
+```
+
+输出示例（Claude Desktop / Cursor / 任何 stdio MCP 客户端通用）：
+
+```json
+{
+  "mcpServers": {
+    "qgis": {
+      "command": "C:\\Program Files\\QGIS 3.44.12\\bin\\python-qgis-ltr.bat",
+      "args": ["-m", "server"]
+    }
+  }
+}
+```
+
+说明：
+
+- 渲染产物默认写到 `~\qgis-mcp-out`，可用环境变量 `QGIS_MCP_OUT` 指定输出根。
+- QGIS 装在 `Program Files` 时 pip 会自动降级装到用户目录（`%APPDATA%\Python\Python312\site-packages`），属正常现象。
+- 离线安装：从 [Releases](https://github.com/sinus7722/qgis-mcp/releases) 下载 `qgis-mcp-<ver>-offline.zip`（含服务端、doctor 体检、示例与测试），或直接装 `*.whl`。
+- PyPI 包名 `qgis-mcp` 由本项目发布；装的是同一份代码，不重复维护。
 
 ### 安装体检（第一次先跑这个）
 

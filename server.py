@@ -18,7 +18,12 @@ import tempfile
 from mcp.server.fastmcp import FastMCP
 
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT_ROOT = os.environ.get("QGIS_MCP_OUT", os.path.join(SERVER_DIR, "out"))
+# repo checkout (has qgis_env.bat) keeps out\ beside the repo; a pip-installed
+# copy lands in site-packages, where writing is not allowed -> user home.
+_OUT_DEFAULT = (os.path.join(SERVER_DIR, "out")
+                if os.path.isfile(os.path.join(SERVER_DIR, "qgis_env.bat"))
+                else os.path.join(os.path.expanduser("~"), "qgis-mcp-out"))
+OUT_ROOT = os.environ.get("QGIS_MCP_OUT", _OUT_DEFAULT)
 os.makedirs(OUT_ROOT, exist_ok=True)
 
 mcp = FastMCP("qgis")

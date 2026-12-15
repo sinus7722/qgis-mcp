@@ -11,7 +11,7 @@ import os
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-BAT = r"D:\dsh-space\qgis-mcp\qgis_env.bat"
+BAT = r"C:\dsh-space\qgis-mcp\qgis_env.bat"
 
 
 async def main():

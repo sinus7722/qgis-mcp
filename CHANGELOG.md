@@ -3,6 +3,18 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 正式版本号从 v0.1.0 起，此前提交历史（2026-11 初始提交起）在下方回溯归纳。
 
+## [0.2.1] - 2026-12-15
+
+### Added
+- PyPI 包 `qgis-mcp`（wheel + sdist）：`"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp` 一步装好服务端与 MCP SDK 依赖，不再要求先往 QGIS python 里手装 fastmcp
+- `qgis-mcp` 控制台助手（任意 python 可装）：自动探测本机 QGIS/OSGeo4W，`--check` 打印可直接粘贴的 stdio MCP 客户端配置（Claude Desktop / Cursor / DSH），`--install` 把包注入 QGIS python
+- Release Assets 离线包 `qgis-mcp-<ver>-offline.zip`（服务端 + doctor 体检 + 示例 + 测试），给无外网/受限环境
+
+### Changed
+- `server.py` 输出根兜底逻辑：仓库 checkout 仍用仓库 `out\`；pip 装进 site-packages 的副本改写 `~\qgis-mcp-out`（site-packages 不可写）
+- README 快速开始改为 PyPI 安装路径（中英同步）；保留源码/Docker 两条路径
+- 修复合盘（C/D 盘合并）后脚本中的 `D:\` 硬编码路径（clip_rivers / render_real / smoke / doctor / tests）
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

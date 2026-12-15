@@ -3,7 +3,7 @@
   "name": "io.github.sinus7722/qgis-mcp",
   "title": "qgis-mcp — Headless QGIS Cartography MCP",
   "description": "Headless QGIS MCP server: OSM data, GB/T-style print layouts, A4 map rendering over stdio.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/sinus7722/qgis-mcp",

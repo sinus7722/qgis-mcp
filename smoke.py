@@ -7,7 +7,7 @@ os.environ.setdefault("QGIS_MCP_OUT", os.path.join(os.path.dirname(os.path.abspa
 import server
 
 # 1. info
-DATA = r"D:\资料\SINUS-旧账号备份\GIS_Data"
+DATA = r"C:\资料\SINUS-旧账号备份\GIS_Data"
 info = json.loads(server.qgis_info(os.path.join(DATA, "hengzhou.shp")))
 print("=== qgis_info ===")
 print(json.dumps(info, ensure_ascii=False, indent=1)[:800])

@@ -11,8 +11,8 @@ app = QgsApplication([], False)
 app.initQgis()
 
 SRC = r"C:\Users\Augustus Sinus II\Desktop\Codex_QGIS_Agent\data\nanning_traffic\nanning_water.geojson"
-BOUNDARY = r"D:\资料\SINUS-旧账号备份\GIS_Data\hengzhou.shp"
-OUT = r"D:\资料\SINUS-旧账号备份\GIS_Data\hengzhou_rivers.shp"
+BOUNDARY = r"C:\资料\SINUS-旧账号备份\GIS_Data\hengzhou.shp"
+OUT = r"C:\资料\SINUS-旧账号备份\GIS_Data\hengzhou_rivers.shp"
 
 boundary = QgsVectorLayer(BOUNDARY, "hengzhou", "ogr")
 rivers = QgsVectorLayer(SRC, "water", "ogr")

@@ -6,7 +6,7 @@ os.environ.setdefault("QGIS_MCP_OUT", os.path.join(os.path.dirname(os.path.abspa
 
 import server
 
-DATA = r"D:\资料\SINUS-旧账号备份\GIS_Data"
+DATA = r"C:\资料\SINUS-旧账号备份\GIS_Data"
 out = os.path.join(os.environ["QGIS_MCP_OUT"], "hengzhou_real_rivers.png")
 r = json.loads(server.qgis_render(
     data_paths=[

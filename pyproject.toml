@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qgis-mcp"
+version = "0.2.1"
+description = "Headless QGIS MCP server - AI-usable cartography backend: inspect / render / compose / OSM-fetch, GB/T-style layouts, automatic ODbL attribution"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "sinus7722" }]
+keywords = ["mcp", "qgis", "gis", "cartography", "modelcontextprotocol", "osm", "pyqgis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = ["mcp>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/sinus7722/qgis-mcp"
+Repository = "https://github.com/sinus7722/qgis-mcp"
+Changelog = "https://github.com/sinus7722/qgis-mcp/blob/master/CHANGELOG.md"
+
+[project.scripts]
+qgis-mcp = "qgis_mcp_link:main"
+
+[tool.setuptools]
+py-modules = ["server", "osm_fetch", "amap_api", "qgis_mcp_link"]
