@@ -42,14 +42,14 @@ dependencies) into QGIS's own python; since v0.2.1 there is no manual fastmcp
 step:
 
 ```bash
-"<QGIS>\bin\python-qgis-ltr.bat" -m pip install https://github.com/sinus7722/qgis-mcp/releases/download/v0.2.1/qgis_mcp-0.2.1-py3-none-any.whl
+"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp
 ```
 
 Then install the probe (any python; it's just an install helper) — it locates
 your QGIS and prints a ready-to-paste client config:
 
 ```bash
-pip install https://github.com/sinus7722/qgis-mcp/releases/download/v0.2.1/qgis_mcp-0.2.1-py3-none-any.whl
+pip install qgis-mcp
 qgis-mcp --check
 ```
 
@@ -66,9 +66,9 @@ qgis-mcp --check
 
 Rendered maps default to `~\qgis-mcp-out` (override with `QGIS_MCP_OUT`).
 Offline install: grab `qgis-mcp-<ver>-offline.zip` or the `.whl` from
-[Releases](https://github.com/sinus7722/qgis-mcp/releases). A plain
-`pip install qgis-mcp` from PyPI lands once Trusted Publishing is configured
-([issue #1](https://github.com/sinus7722/qgis-mcp/issues/1)).
+[Releases](https://github.com/sinus7722/qgis-mcp/releases), or a plain
+`pip install qgis-mcp` from PyPI (published automatically via Trusted
+Publishing).
 
 **Step 1 — run the doctor first:**
 
