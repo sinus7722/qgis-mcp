@@ -34,7 +34,7 @@ RUN mkdir -p /data/out /home/qgis/.local/share/qgis \
     && useradd -m qgis \
     && chown -R qgis:qgis /data /home/qgis /app
 USER qgis
-ENV HOME=/home/qgis
+ENV HOME=/home/qgis \n    QGIS_MCP_OUT=/app/out
 
 EXPOSE 8000
 ENTRYPOINT ["python3", "/app/server.py"]
