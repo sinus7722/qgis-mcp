@@ -6,7 +6,7 @@
 ## [0.2.1] - 2026-12-15
 
 ### Added
-- PyPI 包 `qgis-mcp`（wheel + sdist）：`"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp` 一步装好服务端与 MCP SDK 依赖，不再要求先往 QGIS python 里手装 fastmcp
+- pip 直装包（wheel + sdist，GitHub Releases）：`"<QGIS>\bin\python-qgis-ltr.bat" -m pip install <wheel URL>` 一步装好服务端与 MCP SDK 依赖，不再要求先往 QGIS python 里手装 fastmcp；PyPI 正式入口待 Trusted Publishing 配置（#1）
 - `qgis-mcp` 控制台助手（任意 python 可装）：自动探测本机 QGIS/OSGeo4W，`--check` 打印可直接粘贴的 stdio MCP 客户端配置（Claude Desktop / Cursor / DSH），`--install` 把包注入 QGIS python
 - Release Assets 离线包 `qgis-mcp-<ver>-offline.zip`（服务端 + doctor 体检 + 示例 + 测试），给无外网/受限环境
 

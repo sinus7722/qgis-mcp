@@ -37,18 +37,19 @@ railways, hatched risk zones.
 **Requirements**: Windows 10+, [QGIS 3.34+ (LTR 3.44 recommended)](https://qgis.org/download/),
 and one reachable Overpass mirror.
 
-**Install (PyPI, recommended)** — one command puts the server (with its MCP SDK
-dependencies) into QGIS's own python:
+**Install (recommended)** — one command puts the server (with its MCP SDK
+dependencies) into QGIS's own python; since v0.2.1 there is no manual fastmcp
+step:
 
 ```bash
-"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp
+"<QGIS>\bin\python-qgis-ltr.bat" -m pip install https://github.com/sinus7722/qgis-mcp/releases/download/v0.2.1/qgis_mcp-0.2.1-py3-none-any.whl
 ```
 
 Then install the probe (any python; it's just an install helper) — it locates
 your QGIS and prints a ready-to-paste client config:
 
 ```bash
-pip install qgis-mcp
+pip install https://github.com/sinus7722/qgis-mcp/releases/download/v0.2.1/qgis_mcp-0.2.1-py3-none-any.whl
 qgis-mcp --check
 ```
 
@@ -65,7 +66,9 @@ qgis-mcp --check
 
 Rendered maps default to `~\qgis-mcp-out` (override with `QGIS_MCP_OUT`).
 Offline install: grab `qgis-mcp-<ver>-offline.zip` or the `.whl` from
-[Releases](https://github.com/sinus7722/qgis-mcp/releases).
+[Releases](https://github.com/sinus7722/qgis-mcp/releases). A plain
+`pip install qgis-mcp` from PyPI lands once Trusted Publishing is configured
+([issue #1](https://github.com/sinus7722/qgis-mcp/issues/1)).
 
 **Step 1 — run the doctor first:**
 

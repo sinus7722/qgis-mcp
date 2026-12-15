@@ -61,18 +61,18 @@
 - **QGIS 3.34+（推荐 LTR 3.44）**：[OSGeo4W 安装器](https://qgis.org/download/)，默认装 `C:\Program Files\QGIS ...`，自带 Python + PyQGIS，无需单独配环境
 - **网络**：至少一个 Overpass 镜像可达（免费，免 key）
 
-### 安装（PyPI，推荐）
+### 安装（推荐）
 
-一条命令把服务端（含 MCP SDK 依赖）装进 QGIS 自带 python：
+一条命令把服务端（含 MCP SDK 依赖）装进 QGIS 自带 python，v0.2.1 起无需再手装 fastmcp：
 
 ```bash
-"<QGIS>\bin\python-qgis-ltr.bat" -m pip install qgis-mcp
+"<QGIS>\bin\python-qgis-ltr.bat" -m pip install https://github.com/sinus7722/qgis-mcp/releases/download/v0.2.1/qgis_mcp-0.2.1-py3-none-any.whl
 ```
 
 再装一个探针（任意 python，只是个安装助手），自动探测本机 QGIS 并打印可直接粘贴的客户端配置：
 
 ```bash
-pip install qgis-mcp
+pip install https://github.com/sinus7722/qgis-mcp/releases/download/v0.2.1/qgis_mcp-0.2.1-py3-none-any.whl
 qgis-mcp --check
 ```
 
@@ -94,7 +94,7 @@ qgis-mcp --check
 - 渲染产物默认写到 `~\qgis-mcp-out`，可用环境变量 `QGIS_MCP_OUT` 指定输出根。
 - QGIS 装在 `Program Files` 时 pip 会自动降级装到用户目录（`%APPDATA%\Python\Python312\site-packages`），属正常现象。
 - 离线安装：从 [Releases](https://github.com/sinus7722/qgis-mcp/releases) 下载 `qgis-mcp-<ver>-offline.zip`（含服务端、doctor 体检、示例与测试），或直接装 `*.whl`。
-- PyPI 包名 `qgis-mcp` 由本项目发布；装的是同一份代码，不重复维护。
+- PyPI 入口配置中（[issue #1](https://github.com/sinus7722/qgis-mcp/issues/1)）：Trusted Publishing 配好后可简化为 `pip install qgis-mcp`。
 
 ### 安装体检（第一次先跑这个）
 
