@@ -43,7 +43,9 @@ jobs:
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-            | docker run -i --rm qgis-mcp:ci 2>/dev/null > /tmp/all.out || true
+            > /tmp/req.txt
+          # keep stdin open so the server has time to answer before EOF exit
+          (cat /tmp/req.txt; sleep 8) | docker run -i --rm qgis-mcp:ci 2>/dev/null > /tmp/all.out || true
           grep -q '"qgis_info"' /tmp/all.out || { echo "FAIL: qgis_info not in tools/list"; cat /tmp/all.out; exit 1; }
           echo "tools/list OK — qgis_info present"
 
