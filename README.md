@@ -16,15 +16,16 @@
 
 ---
 
-## 工具列表（4 个）
+## 工具列表（6 个）
 
 | 工具 | 功能 | 典型用法 |
 |------|------|---------|
-| `qgis_info` | 查询已加载图层的元信息（数量、CRS、要素数、字段） | 了解数据盘 |
-| `qgis_render` | 对单个 geojson/shp/tif 渲染快照 PNG | 单图层快检 |
+| `qgis_info` | 查询数据源元信息（类型、CRS、要素数、字段、范围），shp/gpkg/geojson/csv(WKT)/tif 都吃 | 出图前先看数据 |
+| `qgis_render` | 单/多图层快检渲染 PNG（宽高默认 1600×1200、dpi 150） | 单图层快检 |
 | `qgis_compose` | **核心工具**：多层合成 A4 横版标准地图，含中文图例、比例尺、指北针、UTM 投影 | 生产出图 |
-| `qgis_batch_render` | 批量渲染多个路径为独立 PNG | 批量导出 |
+| `qgis_batch_render` | 批量渲染多个路径为独立 PNG（`plan_json` 为 JSON 数组字符串） | 批量导出 |
 | `qgis_fetch_osm` | 从 OpenStreetMap 抓取 POI/要素（医院/学校/公园/道路等 15 类），存 GeoJSON 供出图 | 没有本地数据时先抓后画 |
+| `qgis_amap` | 高德服务：geocode/regeo/poi/district/weather。**GCJ-02**，与 OSM/WGS-84 矢量叠加偏几百米，别当精确底图 | 中文地名/POI 补充 |
 
 ### qgis_compose 参数说明
 
@@ -36,6 +37,17 @@
 - `basemap` — 卫星底图开关：`esri` 或 `osm`（WGS-84 无偏移，可叠加矢量）；不提供时不用底图
 - `focus` — 按层名/路径子串聚焦显示范围（该层范围 +15% 边距），优先级 bbox > focus > 全图
 - `legend_exclude` — 从图例剔除的层名字段子串列表
+- `qml_paths` — 与 data_paths 一一对应的 QGIS 样式文件（.qml），传入时覆盖语义符号自动路由
+- `legend_title` — 图例组标题，默认「图例」
+- `dpi` / `background` — 渲染精度（默认 150）与底色（默认 #FFFFFF）
+- `attribution` — 署名页脚，默认 `auto`；`"none"` 仅限内部检查图（OSM 数据对外必须保留 © OSM 署名）
+
+### 推荐工作流（agent 视角）
+
+1. **出图前先 `qgis_info(data_path=...)`**：类型/要素数/CRS/范围，空数据、错 CRS 先发现，别等渲染。
+2. **`out_path` 必须落在输出根（默认 `~\qgis-mcp-out`，`QGIS_MCP_OUT` 可改）且以 `.png`/`.pdf` 结尾**——服务端沙箱 `_check_out` 会拒绝路径外写入。
+3. **有交互桌面时中文才正常**（`QT_QPA_PLATFORM=windows`）；无头容器 offscreen 会出豆腐块。
+4. **收工闸门**：能说「成图了」之前——`qgis_info` 确认数据非空 → 看成图摘要（尺寸/图例项/署名）→ 必要时 `map_qa.py`（6 项像素级检查，限 A4 横版产物）或 `verify_pipeline.py`（黄金基线 mean_diff<0.1）→ 汇报带真实数字，没验到的说没验到。
 
 ### 语义符号层（自动触发，无需额外配置）
 
@@ -221,6 +233,7 @@ python test_mcp_client.py  # 需先在 env 里设 QT_QPA_PLATFORM=windows
 | 图层不在图例也不渲染 | `project.addMapLayer(layer, False)` 不进 layer tree | 第二个参数改为 `True` |
 | 水面占半个市界 | Overpass relation members 未 merge 成 multipolygon | 用 `osm2geojson.xml2shapes()` 解析 |
 | PDF 里等高线不可选/不可搜 | `TextRenderFormat.AlwaysOutlines` 默认启用 | 显式设 `Qgis.TextRenderFormat.AlwaysText` |
+| PNG/JPG 底图在图上不显示、图例只剩 Band 1/2/3 | PNG 驱动不读 `.prj`，图层无 CRS，压平统一坐标系时被静默跳过（QGIS 3.44 实测 `.pgw` 的 GT 能认但 CRS 仍为空） | `gdal_translate -a_srs EPSG:4326 in.png out.tif`（GT 已有，只补 CRS），GeoTIFF 优先 |
 | 渲染结果与预期不符 | `__pycache__/server.cpython-311.pyc` 未失效 | 改完 `rm __pycache__/server*.pyc` 再跑 |
 | GitHub push wsarecv 超时 | HTTPS_PROXY 没设置 | `export HTTPS_PROXY=http://127.0.0.1:7897` |
 
@@ -230,10 +243,10 @@ python test_mcp_client.py  # 需先在 env 里设 QT_QPA_PLATFORM=windows
 
 ```
 qgis-mcp/
-├── server.py              # FastMCP server 主逻辑（4 个工具 + 语义符号 + 标准版式）
+├── server.py              # FastMCP server 主逻辑（6 个工具 + 语义符号 + 标准版式）
 ├── osm_fetch.py           # Overpass 抓取（镜像降级/bbox 校验/ODbL 署名）
 ├── doctor.py              # 安装体检（陌生机器第一步跑这个）
-├── map_qa.py              # 地图自动质检工具（七项 PASS/FAIL）
+├── map_qa.py              # 地图自动质检工具（6 项 PASS/FAIL，限 A4 横版产物）
 ├── qgis_env.bat           # QGIS 环境启动器（纯 ASCII！UTF-8 注释会撕碎 cmd）
 ├── verify_pipeline.py     # 三段式 pipeline 自检（需本机 data/ 基线）
 ├── smoke.py               # 渲染冒烟（需本机 data/，非必需）
