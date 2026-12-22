@@ -3,6 +3,11 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 正式版本号从 v0.1.0 起，此前提交历史（2026-11 初始提交起）在下方回溯归纳。
 
+## [0.2.2] - 2026-12-22
+
+### Fixed
+- **栅格 CRS 不再静默猜错**（#2）：PNG/JPG 底图此前完全靠 extent 量级猜坐标系，阿寒复现——带 `.prj` 的 terrain 背景图被猜成 Web Mercator 后在压平时静默消失，成图只剩白色。现改为：同名 `.prj` 优先读取；无 `.prj` 才降级推断，且推断依据以 `crs_notes` 字段随 `qgis_render`/`qgis_compose` 返回，agent 可见可查，不再默默吞掉
+
 ## [0.2.1] - 2026-12-15
 
 - 已发布到 PyPI（Trusted Publishing，OIDC 无 token）：`pip install qgis-mcp`；后续版本打 release 即自动发布

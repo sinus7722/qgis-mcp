@@ -126,6 +126,12 @@ GeoJSON `_meta`, returned by `qgis_fetch_osm`, and rendered as a footer on
   prefecture-level county with ~1M population has 0 hospitals, 2 schools in
   OSM). Fine for road skeletons and large-city work; for public-service
   mapping in counties/townships bring your own data (an AMap adapter is planned).
+- PNG/JPG rasters have no embedded CRS. Since v0.2.2 the server reads a
+  sidecar `.prj` when present; otherwise it infers the CRS from the extent
+  magnitude (pixel-kilometre scale → EPSG:3857, degrees → EPSG:4326) and
+  reports the guess in `crs_notes` on every render/compose result instead of
+  failing silently. If the note shows a guess, prefer converting to GeoTIFF
+  (`gdal_translate -a_srs EPSG:4326 in.png out.tif`).
 - QGIS 3.34+ required; tested on 3.44.12 LTR (OSGeo4W, offscreen).
 - Chinese map-output conventions (GB/T 20257) are baked in; the layout is
   A4 landscape with kilometre grids — themable but opinionated.

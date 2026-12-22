@@ -8,6 +8,15 @@ __pycache__/
 # 临时冒烟产物
 _smoke*.png
 probe_*.png
+probe*.py
+probe*_out.txt
+
+# 本机调试残留（liuwan 定稿等一次性探针，绝不进仓库）
+run_*.bat
+_tmp_*.bat
+wrapper.bat
+launch_qgis_gui.bat
+symbology-style.db
 
 # 系统垃圾
 Thumbs.db

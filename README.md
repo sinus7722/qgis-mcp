@@ -42,6 +42,8 @@
 - `dpi` / `background` — 渲染精度（默认 150）与底色（默认 #FFFFFF）
 - `attribution` — 署名页脚，默认 `auto`；`"none"` 仅限内部检查图（OSM 数据对外必须保留 © OSM 署名）
 
+返回 JSON 含 `crs_notes`：v0.2.2 起栅格优先读同名 `.prj`；无 `.prj` 时按 extent 量级自动推断（像素千米级→EPSG:3857、度制→EPSG:4326），猜错不再静默——每次渲染都把推断依据带回来，agent 应检查告警而不是默认正确。
+
 ### 推荐工作流（agent 视角）
 
 1. **出图前先 `qgis_info(data_path=...)`**：类型/要素数/CRS/范围，空数据、错 CRS 先发现，别等渲染。
@@ -233,7 +235,7 @@ python test_mcp_client.py  # 需先在 env 里设 QT_QPA_PLATFORM=windows
 | 图层不在图例也不渲染 | `project.addMapLayer(layer, False)` 不进 layer tree | 第二个参数改为 `True` |
 | 水面占半个市界 | Overpass relation members 未 merge 成 multipolygon | 用 `osm2geojson.xml2shapes()` 解析 |
 | PDF 里等高线不可选/不可搜 | `TextRenderFormat.AlwaysOutlines` 默认启用 | 显式设 `Qgis.TextRenderFormat.AlwaysText` |
-| PNG/JPG 底图在图上不显示、图例只剩 Band 1/2/3 | PNG 驱动不读 `.prj`，图层无 CRS，压平统一坐标系时被静默跳过（QGIS 3.44 实测 `.pgw` 的 GT 能认但 CRS 仍为空） | `gdal_translate -a_srs EPSG:4326 in.png out.tif`（GT 已有，只补 CRS），GeoTIFF 优先 |
+| PNG/JPG 底图不显示或 CRS 不对 | v0.2.2 起自动读同名 `.prj`；无 `.prj` 时按 extent 量级猜并降级，渲染结果带 `crs_notes` 告警（不再静默） | 看 `crs_notes`：有 .prj 仍错则检查 prj 内容；无 .prj 则 `gdal_translate -a_srs EPSG:4326 in.png out.tif` 转 GeoTIFF 最稳 |
 | 渲染结果与预期不符 | `__pycache__/server.cpython-311.pyc` 未失效 | 改完 `rm __pycache__/server*.pyc` 再跑 |
 | GitHub push wsarecv 超时 | HTTPS_PROXY 没设置 | `export HTTPS_PROXY=http://127.0.0.1:7897` |
 

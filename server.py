@@ -98,6 +98,8 @@ def _check_out(path: str) -> str:
 
 
 def _load_layer(path: str, name: str):
+    """加载图层。返回 (layer, crs_note)：crs_note 非 None 表示 CRS 是推断出来的
+    （有真源时为 None），调用方应把 note 放进返回 JSON，禁止静默（issue #2）。"""
     from qgis.core import QgsVectorLayer, QgsRasterLayer
     low = path.lower()
     if low.endswith((".tif", ".tiff", ".img", ".asc", ".grd", ".png", ".jpg", ".jp2", ".nc")):
@@ -106,20 +108,40 @@ def _load_layer(path: str, name: str):
         lyr = QgsVectorLayer(path, name, "ogr")
     if not lyr.isValid():
         raise ValueError(f"图层无效: {path}")
-    # PNG/JPG 等 world-file 栅格常无内嵌 CRS：按像素尺寸量级猜坐标系。
-    # 2026-11-22 坑：阳朔 bg 的 pgw 是 Web Mercator 米制(19.1m/px)但被当 4326 度数解释，
-    # 底图直接飞出图外(白底)。规则：|像素尺寸|>=0.5 → 米制(3857)；<0.5 → 度(4326)。
+    # PNG/JPG 等 world-file 栅格常无内嵌 CRS（gdal PNG 驱动不读 .prj，issue #2 实测）。
+    # 1) 同名 .prj 有真 WKT —— 直接读，量级猜测仅作 fallback：
+    #    2026-11-22 坑：阳朔 bg pgw 为米制(19.1m/px)但 extent<0.5 被当 4326，飞出图外；
+    #    2026-12-18 坑：横州 terrain_bg pgw 为度制(0.00034°/px)但 extent≈0.97°>0.5 被
+    #    猜成 3857，静默飞出图外且图例照列 —— 两个方向的量级误判都真实发生过。
+    crs_note = None
     if hasattr(lyr, "crs") and not lyr.crs().isValid():
         from qgis.core import QgsCoordinateReferenceSystem
-        try:
-            gt = lyr.extent()
-            w = gt.width() if gt else 0
-            # 单位量级：图宽"数值"大于 0.5 视为米制瓦片(Web Mercator)
-            guess = "EPSG:3857" if w > 0.5 else "EPSG:4326"
-        except Exception:
-            guess = "EPSG:4326"
-        lyr.setCrs(QgsCoordinateReferenceSystem(guess))
-    return lyr
+        inferred = None
+        _prj = os.path.splitext(path)[0] + ".prj"
+        if os.path.isfile(_prj):
+            try:
+                from osgeo import osr as _osr
+                sr = _osr.SpatialReference()
+                with open(_prj, encoding="utf-8", errors="replace") as _f:
+                    if sr.ImportFromWkt(_f.read()) == 0:
+                        inferred = sr.ExportToWkt()
+            except Exception:
+                inferred = None
+        if inferred:
+            lyr.setCrs(QgsCoordinateReferenceSystem(inferred))
+            crs_note = f"CRS 从 {os.path.basename(_prj)} 读取: {lyr.crs().authid()}"
+        else:
+            try:
+                gt = lyr.extent()
+                w = gt.width() if gt else 0
+                # fallback 量级猜测：图宽"数值">0.5 视为米制瓦片(Web Mercator)
+                guess = "EPSG:3857" if w > 0.5 else "EPSG:4326"
+            except Exception:
+                guess = "EPSG:4326"
+            lyr.setCrs(QgsCoordinateReferenceSystem(guess))
+            crs_note = (f"无 .prj 且栅格无内嵌 CRS，按 extent 量级猜为 {guess}；"
+                        f"若不符请转 GeoTIFF 或补同名 .prj")
+    return lyr, crs_note
 
 
 def _style_layer(lyr, style_path: str | None, preset_name: str = "general"):
@@ -465,7 +487,7 @@ def qgis_info(data_path: str) -> str:
         data_path: 数据文件绝对路径；GPKG 可用 "file.gpkg|layername=xxx" 指定子图层。
     """
     _init_qgis()
-    lyr = _load_layer(data_path, "info")
+    lyr, crs_note = _load_layer(data_path, "info")
     from qgis.core import QgsWkbTypes
     info = {
         "path": data_path,
@@ -484,6 +506,8 @@ def qgis_info(data_path: str) -> str:
     else:
         info["raster_size"] = [lyr.width(), lyr.height()]
         info["bands"] = lyr.bandCount()
+    if crs_note:
+        info["crs_note"] = crs_note
     return json.dumps(info, ensure_ascii=False, indent=1)
 
 
@@ -532,8 +556,11 @@ def qgis_render(
     project.clear()
 
     layers = []
+    crs_notes = []
     for i, p in enumerate(data_paths):
-        lyr = _load_layer(p, _display_name(p))
+        lyr, _cn = _load_layer(p, _display_name(p))
+        if _cn:
+            crs_notes.append(f"{os.path.basename(p)}: {_cn}")
         qml = qml_paths[i] if qml_paths and i < len(qml_paths) else None
         _style_layer(lyr, qml, preset)
         _pr = _PRESETS.get(preset, _PRESETS["general"])
@@ -591,12 +618,15 @@ def qgis_render(
     else:
         img.save(out_path, "PNG")
 
-    return json.dumps({
+    r = {
         "ok": True, "out": out_path,
         "size_px": [img.width(), img.height()], "dpi": dpi,
         "layers": [l.name() for l in layers],
         "extent": [rect.xMinimum(), rect.yMinimum(), rect.xMaximum(), rect.yMaximum()],
-    }, ensure_ascii=False)
+    }
+    if crs_notes:
+        r["crs_notes"] = crs_notes
+    return json.dumps(r, ensure_ascii=False)
 
 
 def _nice_step(x: float) -> float:
@@ -964,8 +994,11 @@ def qgis_compose(
     project.clear()
 
     layers = []
+    crs_notes = []
     for i, p in enumerate(data_paths):
-        lyr = _load_layer(p, _display_name(p))
+        lyr, _cn = _load_layer(p, _display_name(p))
+        if _cn:
+            crs_notes.append(f"{os.path.basename(p)}: {_cn}")
         qml = qml_paths[i] if qml_paths and i < len(qml_paths) else None
         _style_layer(lyr, qml, preset)
         _pr = _PRESETS.get(preset, _PRESETS["general"])
@@ -1306,13 +1339,16 @@ def qgis_compose(
         raise RuntimeError(f"布局导出失败: code={result}")
 
     scale_denom = rect.width() / (212 / 1000.0)
-    return json.dumps({
+    r = {
         "ok": True, "out": out_path, "dpi": dpi, "preset": preset,
         "layers": [l.name() for l in layers],
         "display_crs": crs.authid(),
         "extent": [rect.xMinimum(), rect.yMinimum(), rect.xMaximum(), rect.yMaximum()],
         "approx_scale": f"1:{scale_denom:,.0f}",
-    }, ensure_ascii=False)
+    }
+    if crs_notes:
+        r["crs_notes"] = crs_notes
+    return json.dumps(r, ensure_ascii=False)
 
 
 @mcp.tool()
